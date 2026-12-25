@@ -240,6 +240,13 @@ h1 .gold{color:var(--gold)}
     </div>
 
     <div class="card">
+      <h2><svg class="icon"><use href="#i-gift"/></svg> الجائزة الأسبوعية</h2>
+      <p>نصف إيرادات إعلانات اللعبة كل أسبوع يذهب جائزة حقيقية لأوائل اللاعبين: الأول 50٪، الثاني 30٪، الثالث 20٪، وتُدفع عبر محفظة TON. إن قلّت إيرادات الأسبوع عن 5 دولارات تُرحَّل الجائزة للأسبوع التالي حتى تبلغ حداً يستحق الفوز.</p>
+      <p class="note" id="weekly-note"></p>
+      <p class="note">نقاطك هذا الأسبوع من اللعب ومشاهدة الإعلانات تحدد ترتيبك. يُعلن الفائزون كل اثنين.</p>
+    </div>
+
+    <div class="card">
       <h2><svg class="icon"><use href="#i-book"/></svg> اختر قسماً</h2>
       <p>عشرة أسئلة من قسم واحد، بمؤقت وتفسير ومصدر بعد كل إجابة.</p>
       <div class="cats" id="cats"></div>
@@ -275,7 +282,7 @@ h1 .gold{color:var(--gold)}
 
     <div class="card">
       <h2><svg class="icon"><use href="#i-gift"/></svg> مزايا قادمة</h2>
-      <p>النقاط داخل اللعبة فقط ولا تُستبدل بمال. هذه الأماكن مهيأة للإطلاق لاحقاً وغير مفعّلة في النسخة التجريبية.</p>
+      <p>نقاط اللعب داخل اللعبة، والجائزة الأسبوعية وحدها تُدفع مالاً حقيقياً من إيرادات الإعلانات بحسب القواعد أعلاه.</p>
       <div class="shop">
         <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>نقاط إضافية</b><small>50 نقطة عن كل إعلان مكافأة</small></div>
         <div class="item"><svg class="icon fill"><use href="#i-star"/></svg><b>حزم مزايا</b><small>بنجوم تيليغرام لاحقاً — لا دفع في التجريبية</small></div>
@@ -365,10 +372,13 @@ const playerName = (tgUser && tgUser.first_name) ? tgUser.first_name : "بطل �
 
 /* ---------- الحالة والحفظ المحلي ---------- */
 const KEY = "dhikrniQuizV1";
-let state = {points:0,totalCorrect:0,games:0,bestSurvival:0,streak:0,lastDay:"",energy:5,energyAt:Date.now(),badges:[],dailyDone:{},adsDay:"",adsCount:0};
+let state = {points:0,totalCorrect:0,games:0,bestSurvival:0,streak:0,lastDay:"",energy:5,energyAt:Date.now(),badges:[],dailyDone:{},adsDay:"",adsCount:0,weekKey:"",weekPoints:0};
 try{ const saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved) state = Object.assign(state,saved); }catch(e){}
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
 function todayKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function weekKeyOf(){ const d=new Date(); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return todayKey(d); }
+function ensureWeek(){ const k=weekKeyOf(); if(state.weekKey!==k){ state.weekKey=k; state.weekPoints=0; } }
+function addWeekPoints(n){ ensureWeek(); state.weekPoints+=n; }
 function regenEnergy(){
   const now = Date.now(), step = 30*60*1000;
   if(state.energy>=5){ state.energyAt = now; return; }
@@ -417,6 +427,9 @@ function renderHome(){
   $("level-label").textContent = "المستوى "+lv+" · باقي "+(next-state.points)+" نقطة";
   const done = state.dailyDone[todayKey()];
   $("daily-note").textContent = done ? ("أكملت تحدي اليوم بنتيجة "+done+" نقطة. يمكنك إعادة اللعب للتدريب، والنقاط تُحتسب مرة واحدة يومياً.") : "لم تكمل تحدي اليوم بعد. طاقة واحدة لكل لعبة، وتتجدد الطاقة كل نصف ساعة.";
+  ensureWeek();
+  const daysLeft=7-((new Date().getDay()+6)%7);
+  $("weekly-note").textContent="نقاطك هذا الأسبوع: "+state.weekPoints.toLocaleString("ar-EG")+" نقطة · ينتهي الأسبوع بعد "+daysLeft+" يوم";
   $("survival-note").textContent = state.bestSurvival ? ("أفضل نتيجة بقاء لك: تجاوزت "+state.bestSurvival+" سؤالاً.") : "";
   const cats = $("cats"); cats.innerHTML="";
   Object.keys(CATS).forEach(key=>{
@@ -588,7 +601,7 @@ function finishGame(){
     state.streak = state.lastDay===todayKey(y) ? state.streak+1 : 1;
     state.lastDay=today;
   }
-  state.points+=counted;
+  state.points+=counted; addWeekPoints(counted);
   state.totalCorrect+=game.correct;
   state.games++;
   if(game.mode==="survival") state.bestSurvival=Math.max(state.bestSurvival,game.correct);
@@ -679,7 +692,7 @@ $("btn-refill").onclick=()=>{
   if(!adController) adController=window.Adsgram.init({blockId:"67827"});
   adBusy=true;
   adController.show().then(()=>{
-    adBusy=false; state.adsCount++; state.points+=50;
+    adBusy=false; state.adsCount++; state.points+=50; addWeekPoints(50);
     state.energy=5; state.energyAt=Date.now(); save(); renderHome();
     toast("أحسنت! ربحت 50 نقطة وطاقة ممتلئة"); haptic("success");
   }).catch(()=>{ adBusy=false; toast("لم يكتمل الإعلان، لم تُضف نقاط"); });
