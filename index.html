@@ -212,7 +212,7 @@ h1 .gold{color:var(--gold)}
 <main class="wrap">
   <!-- الرئيسية -->
   <section id="screen-home">
-    <button class="adbar" id="btn-refill"><svg class="icon"><use href="#i-play"/></svg> شاهد إعلاناً واربح طاقة +1</button>
+    <button class="adbar" id="btn-refill"><svg class="icon"><use href="#i-play"/></svg> شاهد إعلاناً واربح 50 نقطة <small id="ad-left"></small></button>
     <header class="hero">
       <div class="moon"><svg class="icon fill"><use href="#i-moon"/></svg></div>
       <h1>مسابقات <span class="gold">ذكرني</span></h1>
@@ -277,7 +277,7 @@ h1 .gold{color:var(--gold)}
       <h2><svg class="icon"><use href="#i-gift"/></svg> مزايا قادمة</h2>
       <p>النقاط داخل اللعبة فقط ولا تُستبدل بمال. هذه الأماكن مهيأة للإطلاق لاحقاً وغير مفعّلة في النسخة التجريبية.</p>
       <div class="shop">
-        <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>طاقة إضافية</b><small>بمشاهدة إعلان مكافأة</small></div>
+        <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>نقاط إضافية</b><small>50 نقطة عن كل إعلان مكافأة</small></div>
         <div class="item"><svg class="icon fill"><use href="#i-star"/></svg><b>حزم مزايا</b><small>بنجوم تيليغرام لاحقاً — لا دفع في التجريبية</small></div>
       </div>
     </div>
@@ -365,7 +365,7 @@ const playerName = (tgUser && tgUser.first_name) ? tgUser.first_name : "بطل �
 
 /* ---------- الحالة والحفظ المحلي ---------- */
 const KEY = "dhikrniQuizV1";
-let state = {points:0,totalCorrect:0,games:0,bestSurvival:0,streak:0,lastDay:"",energy:5,energyAt:Date.now(),badges:[],dailyDone:{}};
+let state = {points:0,totalCorrect:0,games:0,bestSurvival:0,streak:0,lastDay:"",energy:5,energyAt:Date.now(),badges:[],dailyDone:{},adsDay:"",adsCount:0};
 try{ const saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved) state = Object.assign(state,saved); }catch(e){}
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
 function todayKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -410,6 +410,8 @@ function renderHome(){
   $("st-level").textContent = lv;
   $("st-streak").textContent = state.streak;
   $("st-energy").textContent = state.energy;
+  if(state.adsDay!==todayKey()){ state.adsDay=todayKey(); state.adsCount=0; }
+  $("ad-left").textContent = "· باقي "+Math.max(0,20-state.adsCount)+" اليوم";
   const cur=(lv-1)*(lv-1)*100, next=lv*lv*100;
   $("level-fill").style.width = Math.min(100,Math.round((state.points-cur)/(next-cur)*100))+"%";
   $("level-label").textContent = "المستوى "+lv+" · باقي "+(next-state.points)+" نقطة";
@@ -668,15 +670,19 @@ $("btn-clue").onclick=()=>{
   box.classList.remove("hidden");
   updateTools();
 };
-let adController=null;
+let adController=null, adBusy=false;
 $("btn-refill").onclick=()=>{
-  if(state.energy>=5){ toast("طاقتك ممتلئة الآن"); return; }
+  if(adBusy) return;
+  if(state.adsDay!==todayKey()){ state.adsDay=todayKey(); state.adsCount=0; }
+  if(state.adsCount>=20){ toast("وصلت حد إعلانات اليوم، عد غداً لنقاط جديدة"); return; }
   if(!window.Adsgram){ toast("الإعلان غير متاح الآن، حاول لاحقاً"); return; }
   if(!adController) adController=window.Adsgram.init({blockId:"67827"});
+  adBusy=true;
   adController.show().then(()=>{
-    state.energy=Math.min(5,state.energy+1); state.energyAt=Date.now(); save(); renderHome();
-    toast("أحسنت! أضفنا طاقة +1"); haptic("success");
-  }).catch(()=>{ toast("لم يكتمل الإعلان، لم تُضف طاقة"); });
+    adBusy=false; state.adsCount++; state.points+=50;
+    state.energy=5; state.energyAt=Date.now(); save(); renderHome();
+    toast("أحسنت! ربحت 50 نقطة وطاقة ممتلئة"); haptic("success");
+  }).catch(()=>{ adBusy=false; toast("لم يكتمل الإعلان، لم تُضف نقاط"); });
 };
 $("btn-share").onclick=shareResult;
 $("btn-home").onclick=()=>{ renderHome(); show("home"); };
