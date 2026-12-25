@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07142e">
+<title>لعبة مسابقات ذكرني — نور الليل</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<style>
+:root{
+  --night:#07142e; --night2:#0b1e42; --card:#10254e; --card2:#152d5c;
+  --gold:#f2c14e; --gold2:#ffe29a; --cream:#fff6df; --muted:#c9d4ee;
+  --green:#2fbf71; --red:#ef5350; --line:rgba(242,193,78,.28);
+  --shadow:0 18px 45px rgba(0,0,0,.38); --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--cream);min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(242,193,78,.20),transparent 60%),
+    radial-gradient(760px 560px at -15% 25%,rgba(53,102,190,.34),transparent 62%),
+    linear-gradient(180deg,#050e22 0%,var(--night) 42%,#081936 100%);
+}
+.stars{position:fixed;inset:0;pointer-events:none;opacity:.85;z-index:0;
+  background-image:
+   radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),
+   radial-gradient(1.6px 1.6px at 78% 12%,#ffe9ad 50%,transparent 51%),
+   radial-gradient(1.4px 1.4px at 34% 34%,#fff 50%,transparent 51%),
+   radial-gradient(2px 2px at 91% 42%,#fff 50%,transparent 51%),
+   radial-gradient(1.5px 1.5px at 58% 8%,#ffe9ad 50%,transparent 51%),
+   radial-gradient(1.3px 1.3px at 22% 66%,#fff 50%,transparent 51%),
+   radial-gradient(1.8px 1.8px at 84% 78%,#fff 50%,transparent 51%),
+   radial-gradient(1.3px 1.3px at 45% 88%,#ffe9ad 50%,transparent 51%);
+  animation:twinkle 4.5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.45}to{opacity:.95}}
+.wrap{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:10px 14px 42px}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+.icon{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icon.fill{fill:currentColor;stroke:none}
+.adbar{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;margin:0 auto 8px;
+  min-height:34px;padding:5px 12px;border:1px dashed rgba(242,193,78,.55);border-radius:12px;
+  background:rgba(242,193,78,.10);color:var(--gold2);font-size:13.5px;font-weight:800}
+.adbar .icon{width:17px;height:17px;color:var(--gold)}
+.adbar small{font-size:11px;color:#2b1d02;background:var(--gold);border-radius:99px;padding:1px 8px}
+.hero{position:relative;overflow:hidden;text-align:center;padding:10px 14px 9px;border:1px solid var(--line);
+  border-radius:20px;background:linear-gradient(180deg,rgba(21,45,92,.94),rgba(11,30,66,.94));box-shadow:var(--shadow)}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid rgba(242,193,78,.18);border-radius:50%;pointer-events:none}
+.hero:before{width:290px;height:290px;top:-150px;inset-inline-start:-90px}
+.hero:after{width:230px;height:230px;bottom:-150px;inset-inline-end:-70px}
+.moon{width:38px;height:38px;margin:0 auto 1px;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,rgba(255,226,154,.30),rgba(242,193,78,.07) 62%,transparent 70%)}
+.moon svg{width:29px;height:29px;color:var(--gold);filter:drop-shadow(0 0 12px rgba(242,193,78,.65))}
+h1{margin:2px 0 3px;font-size:clamp(23px,6.8vw,30px);line-height:1.15;color:var(--cream)}
+h1 .gold{color:var(--gold)}
+.tagline{margin:0;color:var(--muted);font-size:13px}
+.handle{display:inline-block;margin-top:6px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;color:var(--gold2);font-size:13px;font-weight:700;direction:ltr}
+.welcome{margin:6px 2px 0;color:var(--muted);font-size:13px}
+.welcome b{color:var(--cream)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{background:rgba(16,37,78,.88);border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:8px 4px;text-align:center}
+.stat .icon{width:20px;height:20px;color:var(--gold)}
+.stat b{display:block;font-size:19px;margin-top:2px}
+.stat span{font-size:12px;color:var(--muted)}
+.levelbar{background:rgba(16,37,78,.88);border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:9px 12px;margin-bottom:10px}
+.levelbar .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.levelbar .row b{color:var(--gold2)}
+.track{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.fillbar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c98f1d,var(--gold),var(--gold2));transition:width .6s ease}
+.card{background:linear-gradient(180deg,rgba(21,45,92,.92),rgba(13,32,69,.92));border:1px solid rgba(255,255,255,.09);
+  border-radius:var(--radius);padding:14px;margin:10px 0;box-shadow:0 12px 30px rgba(0,0,0,.24)}
+.card h2{margin:0 0 6px;font-size:21px;display:flex;align-items:center;gap:9px}
+.card h2 .icon{color:var(--gold)}
+.card p{margin:0;color:var(--muted);line-height:1.75;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;border:0;border-radius:17px;
+  padding:13px 16px;font-size:18px;font-weight:800;transition:transform .15s ease,filter .15s ease}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(135deg,#d99a22,var(--gold) 55%,var(--gold2));color:#2b1d02;box-shadow:0 10px 24px rgba(242,193,78,.25)}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--cream);border:1px solid rgba(255,255,255,.16)}
+.btn-small{min-height:46px;font-size:15px;border-radius:14px}
+.mt{margin-top:13px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:right;padding:15px 14px;border-radius:18px;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);color:var(--cream);font-size:16px;font-weight:800;transition:transform .15s,border-color .15s}
+.cat:active{transform:scale(.97)}
+.cat .icon{color:var(--gold);width:25px;height:25px}
+.cat small{color:var(--muted);font-weight:500;font-size:12.5px}
+.code-row{display:flex;gap:9px;margin-top:13px}
+.code-row input{flex:1;min-width:0;background:rgba(4,12,30,.65);border:1px solid rgba(255,255,255,.18);border-radius:14px;
+  color:var(--cream);padding:12px 14px;font-size:17px;font-family:inherit;text-align:center;letter-spacing:2px;text-transform:uppercase}
+.code-row input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.code-row .btn{width:auto;flex:0 0 auto;padding-inline:20px}
+.note{font-size:13px!important;margin-top:10px!important}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.badge{text-align:center;padding:13px 5px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);color:var(--muted)}
+.badge .icon{width:27px;height:27px;margin-bottom:5px}
+.badge b{display:block;font-size:13px;color:inherit}
+.badge small{font-size:11px;line-height:1.4;display:block;margin-top:3px}
+.badge.on{color:var(--gold2);border-color:var(--line);background:rgba(242,193,78,.10)}
+.badge.on .icon{color:var(--gold)}
+.board{list-style:none;margin:13px 0 0;padding:0}
+.board li{display:flex;align-items:center;gap:11px;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.board li:last-child{border-bottom:0}
+.rank{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(242,193,78,.14);color:var(--gold2);font-weight:800;flex:0 0 auto}
+.board .who{flex:1;font-weight:700}
+.board .who small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.board .pts{color:var(--gold2);font-weight:800}
+.demo-tag{display:inline-block;font-size:11.5px;font-weight:800;color:#2b1d02;background:var(--gold);border-radius:99px;padding:2px 9px;vertical-align:middle}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.shop .item{padding:14px;border-radius:17px;background:rgba(255,255,255,.045);border:1px dashed rgba(242,193,78,.35);text-align:center}
+.shop .icon{color:var(--gold);width:26px;height:26px}
+.shop b{display:block;margin:6px 0 3px;font-size:15px}
+.shop small{color:var(--muted);line-height:1.5;display:block}
+.footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.8;margin-top:20px}
+.footer .handle{margin-top:4px}
+/* شاشة اللعب */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.topbar .title{flex:1;font-weight:800;font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(16,37,78,.9);border:1px solid rgba(255,255,255,.1);
+  border-radius:99px;padding:7px 12px;font-weight:800;font-size:14px}
+.chip .icon{width:17px;height:17px;color:var(--gold)}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(16,37,78,.9);color:var(--cream);display:grid;place-items:center}
+.progressline{height:9px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progressline div{height:100%;width:0;background:linear-gradient(90deg,#c98f1d,var(--gold2));border-radius:99px;transition:width .45s ease}
+.qcard{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(23,49,100,.96),rgba(12,30,66,.96));
+  border:1px solid var(--line);border-radius:120px 120px 26px 26px;padding:34px 18px 20px;box-shadow:var(--shadow);animation:rise .45s ease}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.qmeta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qmeta span{font-size:12.5px;font-weight:800;color:var(--gold2);background:rgba(242,193,78,.12);border:1px solid var(--line);padding:4px 11px;border-radius:99px}
+.question{font-size:clamp(21px,6vw,27px);font-weight:800;line-height:1.65;text-align:center;margin:0 0 6px}
+.timerwrap{display:flex;align-items:center;gap:10px;margin:16px 0 4px}
+.timerwrap .icon{color:var(--gold)}
+.timertrack{flex:1;height:11px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}
+.timerfill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#8be3ae);transition:width .1s linear}
+.timerfill.low{background:linear-gradient(90deg,var(--red),#ff9a94)}
+.timenum{font-weight:800;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.options{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:15px 15px;min-height:60px;border-radius:17px;
+  background:rgba(255,255,255,.06);border:1.6px solid rgba(255,255,255,.15);color:var(--cream);font-size:17px;font-weight:700;line-height:1.55;
+  transition:transform .13s,background .2s,border-color .2s;animation:rise .4s ease both}
+.opt:nth-child(2){animation-delay:.05s}.opt:nth-child(3){animation-delay:.1s}.opt:nth-child(4){animation-delay:.15s}
+.opt:active{transform:scale(.985)}
+.opt .letter{width:34px;height:34px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(242,193,78,.15);color:var(--gold2);font-weight:800}
+.opt.correct{background:rgba(47,191,113,.20);border-color:var(--green)}
+.opt.correct .letter{background:var(--green);color:#fff}
+.opt.wrong{background:rgba(239,83,80,.20);border-color:var(--red)}
+.opt.wrong .letter{background:var(--red);color:#fff}
+.opt.dim{opacity:.38}
+.opt .mark{margin-inline-start:auto;display:none}
+.opt.correct .mark,.opt.wrong .mark{display:block}
+.feedback{margin-top:15px;border-radius:18px;padding:15px 16px;line-height:1.8;font-size:15.5px;animation:rise .35s ease}
+.feedback.good{background:rgba(47,191,113,.14);border:1px solid rgba(47,191,113,.55)}
+.feedback.bad{background:rgba(239,83,80,.13);border:1px solid rgba(239,83,80,.55)}
+.feedback b.head{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:4px}
+.feedback .src{color:var(--muted);font-size:13.5px;margin-top:6px}
+.feedback .gain{color:var(--gold2);font-weight:800}
+.hintbox{margin-top:13px;background:rgba(242,193,78,.11);border:1px dashed var(--line);border-radius:15px;padding:12px 14px;line-height:1.75;font-size:15px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+/* النتيجة */
+.result{text-align:center;padding:30px 18px 22px;border:1px solid var(--line);border-radius:130px 130px 28px 28px;
+  background:linear-gradient(180deg,rgba(23,49,100,.96),rgba(12,30,66,.96));box-shadow:var(--shadow);position:relative;overflow:hidden}
+.result .trophy{width:78px;height:78px;margin:0 auto;color:var(--gold);filter:drop-shadow(0 0 16px rgba(242,193,78,.55))}
+.result h2{font-size:29px;margin:10px 0 4px}
+.result p{color:var(--muted);line-height:1.8;margin:0}
+.bigscore{font-size:52px;font-weight:900;color:var(--gold2);margin:12px 0 0;line-height:1}
+.bigscore small{font-size:17px;color:var(--muted);font-weight:700}
+.rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0 4px}
+.rstats .stat{background:rgba(255,255,255,.055)}
+.newbadges{margin-top:14px;color:var(--gold2);font-weight:800;line-height:1.9}
+.spark{position:absolute;top:-8px;width:7px;height:7px;border-radius:2px;background:var(--gold);opacity:0;animation:fall 2.4s ease-in forwards}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(330px) rotate(320deg)}}
+.toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:fit-content;max-width:calc(100vw - 32px);z-index:50;
+  background:#0d2149;border:1px solid var(--line);color:var(--cream);padding:12px 18px;border-radius:15px;font-weight:700;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(12px);pointer-events:none;transition:.3s;text-align:center}
+.toast.show{opacity:1;transform:none}
+@media (max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.badges{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z"/><path d="M18.6 3.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5C6 16.5 3 13.2 3 9.6 3 6.9 5 5 7.5 5c1.8 0 3.5 1 4.5 2.6C13 6 14.7 5 16.5 5 19 5 21 6.9 21 9.6c0 3.6-3 6.9-9 10.9Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.8 22 18.5 10H12Z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.2-2.2 4.7-2.2 7a2.3 2.3 0 0 0 4.6 0c0-1-.5-1.9-1.1-2.7 2.3 1.2 3.7 3.3 3.7 5.8A5 5 0 0 1 12 18a5 5 0 0 1-5-5c0-4.4 4-6.3 5-10Z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 5H4a3 3 0 0 0 3.2 4M17 5h3a3 3 0 0 1-3.2 4M12 14v3M8.5 20h7M10 17h4l.7 3H9.3Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5M16 5.6a3.5 3.5 0 0 1 0 5.9M18.4 15.4c1.5.7 2.4 2.2 2.8 4.6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.6v5.6c0 4.6 3 7.9 7 9.8 4-1.9 7-5.2 7-9.8V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10.3 4.9 7.8 4.3 4.5 4.6v14c3.3-.3 5.8.3 7.5 1.9 1.7-1.6 4.2-2.2 7.5-1.9v-14c-3.3-.3-5.8.3-7.5 1.9Z"/><path d="M12 6.5v14"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M7 4a2 2 0 0 0-2 2v1h4M7 20a2 2 0 0 1-2-2v-1h4M10 9h6M10 13h6"/></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M12 3.5 3.5 9h17Z"/><path d="M5.5 9v8M10 9v8M14 9v8M18.5 9v8M3.5 20.5h17M3.5 17h17"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.8 13.5-1.8 7 5-2.8 5 2.8-1.8-7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7M6.5 9.5V20h11V9.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3.5 17 1.6-9L10 12l2-6 2 6 4.9-4 1.6 9Z"/><path d="M4.5 20.5h15"/></symbol>
+</svg>
+
+<main class="wrap">
+  <!-- الرئيسية -->
+  <section id="screen-home">
+    <button class="adbar" id="btn-refill"><svg class="icon"><use href="#i-play"/></svg> شاهد إعلاناً: +50 نقطة في سباق الجائزة الأسبوعية <small id="ad-left"></small></button>
+    <header class="hero">
+      <div class="moon"><svg class="icon fill"><use href="#i-moon"/></svg></div>
+      <h1>مسابقات <span class="gold">ذكرني</span></h1>
+      <p class="tagline">نور الليل · اختبر معلوماتك واجمع النقاط</p>
+      <span class="handle">@kh7tm</span>
+      <p class="welcome" id="welcome">أهلاً بك في لعبة المعرفة اليومية</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><svg class="icon fill"><use href="#i-star"/></svg><b id="st-points">0</b><span>نقطة</span></div>
+      <div class="stat"><svg class="icon"><use href="#i-crown"/></svg><b id="st-level">1</b><span>المستوى</span></div>
+      <div class="stat"><svg class="icon"><use href="#i-flame"/></svg><b id="st-streak">0</b><span>أيام متتالية</span></div>
+      <div class="stat"><svg class="icon"><use href="#i-bolt"/></svg><b id="st-energy">5</b><span>طاقة</span></div>
+    </div>
+    <div class="levelbar">
+      <div class="row"><span>تقدمك نحو المستوى التالي</span><b id="level-label">المستوى 1</b></div>
+      <div class="track"><div class="fillbar" id="level-fill"></div></div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-cal"/></svg> تحدي اليوم</h2>
+      <p>عشرة أسئلة ثابتة لهذا اليوم لكل اللاعبين. أكمله وشارك نتيجتك، وعد غداً لأسئلة جديدة وسلسلة أطول.</p>
+      <button class="btn btn-gold mt" id="btn-daily"><svg class="icon fill"><use href="#i-play"/></svg> ابدأ تحدي اليوم</button>
+      <p class="note" id="daily-note"></p>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-gift"/></svg> الجائزة الأسبوعية</h2>
+      <p>نصف إيرادات إعلانات اللعبة كل أسبوع يذهب جائزة حقيقية لأوائل اللاعبين: الأول 50٪، الثاني 30٪، الثالث 20٪، وتُدفع عبر محفظة TON. إن قلّت إيرادات الأسبوع عن 5 دولارات تُرحَّل الجائزة للأسبوع التالي حتى تبلغ حداً يستحق الفوز.</p>
+      <p class="note" id="weekly-note"></p>
+      <p class="note">نقاطك هذا الأسبوع من اللعب ومشاهدة الإعلانات تحدد ترتيبك. يُعلن الفائزون كل اثنين.</p>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-book"/></svg> اختر قسماً</h2>
+      <p>عشرة أسئلة من قسم واحد، بمؤقت وتفسير ومصدر بعد كل إجابة.</p>
+      <div class="cats" id="cats"></div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-users"/></svg> تحدَّ صديقاً</h2>
+      <p>أنشئ رمز تحدي وشاركه، وسيواجه صديقك الأسئلة العشرة نفسها. أو أدخل رمزاً وصلك من صديق.</p>
+      <button class="btn btn-gold mt" id="btn-create-challenge"><svg class="icon"><use href="#i-share"/></svg> إنشاء تحدي وبدء اللعب</button>
+      <div class="code-row">
+        <input id="challenge-input" maxlength="8" placeholder="رمز التحدي" autocomplete="off" aria-label="رمز التحدي">
+        <button class="btn btn-ghost btn-small" id="btn-join-challenge">انضم</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-shield"/></svg> وضع البقاء</h2>
+      <p>أسئلة متتابعة بوقت يتناقص وثلاثة قلوب فقط. كم سؤالاً تستطيع تجاوزه قبل نفاد قلوبك؟</p>
+      <button class="btn btn-ghost mt" id="btn-survival"><svg class="icon"><use href="#i-heart"/></svg> ابدأ وضع البقاء</button>
+      <p class="note" id="survival-note"></p>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-award"/></svg> شاراتك</h2>
+      <div class="badges" id="badges"></div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-trophy"/></svg> لوحة الصدارة <span class="demo-tag">تجريبية</span></h2>
+      <p>أسماء توضيحية لعرض شكل اللوحة فقط، ونتيجتك المحلية تظهر بينها. اللوحة الحقيقية تُفعَّل بعد ربط الخادم.</p>
+      <ol class="board" id="board"></ol>
+    </div>
+
+    <div class="card">
+      <h2><svg class="icon"><use href="#i-gift"/></svg> مزايا قادمة</h2>
+      <p>نقاط اللعب داخل اللعبة، والجائزة الأسبوعية وحدها تُدفع مالاً حقيقياً من إيرادات الإعلانات بحسب القواعد أعلاه.</p>
+      <div class="shop">
+        <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>سباق الجائزة</b><small>50 نقطة أسبوعية عن كل إعلان مكافأة</small></div>
+        <div class="item"><svg class="icon fill"><use href="#i-star"/></svg><b>حزم مزايا</b><small>بنجوم تيليغرام لاحقاً — لا دفع في التجريبية</small></div>
+      </div>
+    </div>
+
+    <p class="footer">لعبة مسابقات ذكرني — نسخة تجريبية للاعتماد<br><span class="handle">@kh7tm</span></p>
+  </section>
+
+  <!-- اللعب -->
+  <section id="screen-game" class="hidden">
+    <div class="topbar">
+      <button class="iconbtn" id="btn-quit" aria-label="إنهاء اللعب"><svg class="icon"><use href="#i-home"/></svg></button>
+      <div class="title" id="game-title">تحدي اليوم</div>
+      <span class="chip" id="chip-hearts"><svg class="icon"><use href="#i-heart"/></svg><span id="hearts-num">3</span></span>
+      <span class="chip"><svg class="icon fill"><use href="#i-star"/></svg><span id="score-num">0</span></span>
+    </div>
+    <div class="progressline"><div id="game-progress"></div></div>
+    <div class="qcard">
+      <div class="qmeta"><span id="q-counter">السؤال 1 من 10</span><span id="q-cat">القرآن الكريم</span><span id="q-diff">سهل</span></div>
+      <p class="question" id="q-text"></p>
+      <div class="timerwrap">
+        <svg class="icon"><use href="#i-clock"/></svg>
+        <div class="timertrack"><div class="timerfill" id="timer-fill"></div></div>
+        <span class="timenum" id="timer-num">20</span>
+      </div>
+      <div class="hintbox hidden" id="hint-box" aria-live="polite"></div>
+      <div class="options" id="options"></div>
+      <div class="tools" id="tools">
+        <button class="btn btn-ghost btn-small" id="btn-fifty"><svg class="icon"><use href="#i-spark"/></svg> حذف إجابتين (<span id="fifty-left">2</span>)</button>
+        <button class="btn btn-ghost btn-small" id="btn-clue"><svg class="icon"><use href="#i-book"/></svg> تلميح (<span id="clue-left">2</span>)</button>
+      </div>
+      <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+      <button class="btn btn-gold mt hidden" id="btn-next">السؤال التالي</button>
+    </div>
+  </section>
+
+  <!-- النتيجة -->
+  <section id="screen-result" class="hidden">
+    <div class="result" id="result-card">
+      <svg class="icon trophy"><use href="#i-trophy"/></svg>
+      <h2 id="result-title">أحسنت!</h2>
+      <p id="result-sub"></p>
+      <div class="bigscore"><span id="result-score">0</span> <small>نقطة</small></div>
+      <div class="rstats">
+        <div class="stat"><b id="r-correct">0/10</b><span>إجابات صحيحة</span></div>
+        <div class="stat"><b id="r-accuracy">0%</b><span>الدقة</span></div>
+        <div class="stat"><b id="r-best">0</b><span>أطول سلسلة صحيحة</span></div>
+      </div>
+      <p class="newbadges hidden" id="new-badges"></p>
+      <button class="btn btn-gold mt" id="btn-share"><svg class="icon"><use href="#i-share"/></svg> شارك النتيجة وتحدَّ أصدقاءك</button>
+      <button class="btn btn-ghost mt" id="btn-again"><svg class="icon fill"><use href="#i-play"/></svg> العب مرة أخرى</button>
+      <button class="btn btn-ghost mt" id="btn-home"><svg class="icon"><use href="#i-home"/></svg> العودة للرئيسية</button>
+    </div>
+    <p class="footer">ذكرني — نور الليل<br><span class="handle">@kh7tm</span></p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const BANK = __BANK_JSON__;
+const QUESTIONS = BANK.questions;
+const CATS = BANK.categories;
+const CAT_ICONS = {quran:"i-book",sirah:"i-moon",prophets:"i-scroll",companions:"i-users",worship:"i-heart",culture:"i-landmark"};
+const DIFF = {1:"سهل",2:"متوسط",3:"صعب"};
+const LETTERS = ["أ","ب","ج","د"];
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+function haptic(kind){
+  try{
+    if(!tg || !tg.HapticFeedback) return;
+    if(kind==="success") tg.HapticFeedback.notificationOccurred("success");
+    else if(kind==="error") tg.HapticFeedback.notificationOccurred("error");
+    else tg.HapticFeedback.impactOccurred("light");
+  }catch(e){}
+}
+if(tg){
+  try{
+    tg.ready(); tg.expand();
+    if(tg.setHeaderColor) tg.setHeaderColor("#07142e");
+    if(tg.setBackgroundColor) tg.setBackgroundColor("#07142e");
+  }catch(e){}
+}
+const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const playerName = (tgUser && tgUser.first_name) ? tgUser.first_name : "بطل ذكرني";
+
+/* ---------- الحالة والحفظ المحلي ---------- */
+const KEY = "dhikrniQuizV1";
+let state = {points:0,totalCorrect:0,games:0,bestSurvival:0,streak:0,lastDay:"",energy:5,energyAt:Date.now(),badges:[],dailyDone:{},adsDay:"",adsCount:0,weekKey:"",weekPoints:0};
+try{ const saved = JSON.parse(localStorage.getItem(KEY)||"null"); if(saved) state = Object.assign(state,saved); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+function todayKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function weekKeyOf(){ const d=new Date(); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return todayKey(d); }
+function ensureWeek(){ const k=weekKeyOf(); if(state.weekKey!==k){ state.weekKey=k; state.weekPoints=0; } }
+function addWeekPoints(n){ ensureWeek(); state.weekPoints+=n; }
+function regenEnergy(){
+  const now = Date.now(), step = 30*60*1000;
+  if(state.energy>=5){ state.energyAt = now; return; }
+  const gained = Math.floor((now-state.energyAt)/step);
+  if(gained>0){ state.energy = Math.min(5,state.energy+gained); state.energyAt = state.energy>=5?now:state.energyAt+gained*step; save(); }
+}
+function levelOf(points){ return Math.floor(Math.sqrt(points/100))+1; }
+
+/* ---------- بذرة عشوائية ثابتة ---------- */
+function hashSeed(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function rng(seedStr){
+  let a = hashSeed(seedStr)||1;
+  return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+}
+function shuffled(arr,rand){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); const t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+/* ---------- عناصر الواجهة ---------- */
+const $ = id => document.getElementById(id);
+const screens = {home:$("screen-home"),game:$("screen-game"),result:$("screen-result")};
+function show(name){ Object.keys(screens).forEach(k=>screens[k].classList.toggle("hidden",k!==name)); window.scrollTo({top:0,behavior:"smooth"}); }
+let toastTimer=null;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2600); }
+
+const BADGES = [
+  {id:"first",icon:"i-play",name:"البداية",desc:"أكمل أول لعبة",test:s=>s.games>=1},
+  {id:"correct10",icon:"i-check",name:"عشر صحيحة",desc:"10 إجابات صحيحة إجمالاً",test:s=>s.totalCorrect>=10},
+  {id:"correct50",icon:"i-book",name:"طالب علم",desc:"50 إجابة صحيحة إجمالاً",test:s=>s.totalCorrect>=50},
+  {id:"points500",icon:"i-star",name:"جامع النقاط",desc:"اجمع 500 نقطة",test:s=>s.points>=500},
+  {id:"streak3",icon:"i-flame",name:"ثلاثة أيام",desc:"العب 3 أيام متتالية",test:s=>s.streak>=3},
+  {id:"survival10",icon:"i-shield",name:"الصامد",desc:"تجاوز 10 أسئلة في البقاء",test:s=>s.bestSurvival>=10}
+];
+
+function renderHome(){
+  regenEnergy();
+  $("welcome").innerHTML = "أهلاً <b></b>، جاهز لتحدي اليوم؟";
+  $("welcome").querySelector("b").textContent = playerName;
+  $("st-points").textContent = state.points.toLocaleString("ar-EG");
+  const lv = levelOf(state.points);
+  $("st-level").textContent = lv;
+  $("st-streak").textContent = state.streak;
+  $("st-energy").textContent = state.energy;
+  if(state.adsDay!==todayKey()){ state.adsDay=todayKey(); state.adsCount=0; }
+  $("ad-left").textContent = "· باقي "+Math.max(0,20-state.adsCount)+" اليوم";
+  const cur=(lv-1)*(lv-1)*100, next=lv*lv*100;
+  $("level-fill").style.width = Math.min(100,Math.round((state.points-cur)/(next-cur)*100))+"%";
+  $("level-label").textContent = "المستوى "+lv+" · باقي "+(next-state.points)+" نقطة";
+  const done = state.dailyDone[todayKey()];
+  $("daily-note").textContent = done ? ("أكملت تحدي اليوم بنتيجة "+done+" نقطة. يمكنك إعادة اللعب للتدريب، والنقاط تُحتسب مرة واحدة يومياً.") : "لم تكمل تحدي اليوم بعد. طاقة واحدة لكل لعبة، وتتجدد الطاقة كل نصف ساعة.";
+  ensureWeek();
+  const daysLeft=7-((new Date().getDay()+6)%7);
+  $("weekly-note").textContent="نقاطك هذا الأسبوع: "+state.weekPoints.toLocaleString("ar-EG")+" نقطة · ينتهي الأسبوع بعد "+daysLeft+" يوم";
+  $("survival-note").textContent = state.bestSurvival ? ("أفضل نتيجة بقاء لك: تجاوزت "+state.bestSurvival+" سؤالاً.") : "";
+  const cats = $("cats"); cats.innerHTML="";
+  Object.keys(CATS).forEach(key=>{
+    const count = QUESTIONS.filter(q=>q.category===key).length;
+    const b=document.createElement("button"); b.className="cat";
+    b.innerHTML = '<svg class="icon"><use href="#'+CAT_ICONS[key]+'"/></svg><span></span><small>'+count+' سؤالاً في البنك</small>';
+    b.querySelector("span").textContent = CATS[key];
+    b.onclick=()=>startGame("category",key);
+    cats.appendChild(b);
+  });
+  const bg=$("badges"); bg.innerHTML="";
+  BADGES.forEach(bd=>{
+    const on = state.badges.includes(bd.id);
+    const d=document.createElement("div"); d.className="badge"+(on?" on":"");
+    d.innerHTML='<svg class="icon"><use href="#'+bd.icon+'"/></svg><b></b><small></small>';
+    d.querySelector("b").textContent=bd.name; d.querySelector("small").textContent=bd.desc;
+    bg.appendChild(d);
+  });
+  const demo=[
+    {name:"لاعب تجريبي ١",pts:1450},{name:"لاعب تجريبي ٢",pts:1120},
+    {name:"لاعب تجريبي ٣",pts:860},{name:"لاعب تجريبي ٤",pts:540}
+  ];
+  const rows = demo.concat([{name:playerName+" (أنت)",pts:state.points,me:true}]).sort((a,b)=>b.pts-a.pts);
+  const board=$("board"); board.innerHTML="";
+  rows.forEach((r,i)=>{
+    const li=document.createElement("li");
+    li.innerHTML='<span class="rank">'+(i+1)+'</span><span class="who"></span><span class="pts">'+r.pts.toLocaleString("ar-EG")+' نقطة</span>';
+    li.querySelector(".who").textContent=r.name;
+    if(r.me) li.querySelector(".who").style.color="var(--gold2)";
+    board.appendChild(li);
+  });
+}
+
+/* ---------- منطق اللعبة ---------- */
+let game=null, timerId=null;
+function spendEnergy(){
+  regenEnergy();
+  if(state.energy<=0){ toast("نفدت الطاقة. تتجدد كل نصف ساعة، أو استخدم زر الإعلان في الأعلى."); haptic("error"); return false; }
+  state.energy--; state.energyAt=Date.now(); save(); return true;
+}
+function pickQuestions(mode,category,seed){
+  const rand=rng(seed);
+  let pool = category ? QUESTIONS.filter(q=>q.category===category) : QUESTIONS.slice();
+  pool = shuffled(pool,rand);
+  if(mode!=="survival") pool=pool.slice(0,10);
+  return pool.map(q=>{
+    const opts = shuffled(q.options.map((text,i)=>({text,ok:i===q.answer})),rand);
+    return Object.assign({},q,{opts});
+  });
+}
+function startGame(mode,category,code){
+  const seed = mode==="daily" ? "daily-"+todayKey()
+    : mode==="friend" ? "friend-"+code
+    : mode+"-"+(category||"all")+"-"+Date.now();
+  if(mode!=="friend" && !spendEnergy()) return;
+  game={mode,category:category||null,code:code||null,seed,
+    questions:pickQuestions(mode,category,seed),index:0,score:0,correct:0,
+    combo:0,bestCombo:0,hearts:3,fifty:2,clue:2,answered:false,deadline:0,limit:20};
+  const titles={daily:"تحدي اليوم",category:CATS[category],friend:"تحدي صديق · "+code,survival:"وضع البقاء"};
+  $("game-title").textContent=titles[mode];
+  $("chip-hearts").style.display = mode==="survival" ? "" : "none";
+  show("game"); haptic("light"); renderQuestion();
+}
+function renderQuestion(){
+  const q=game.questions[game.index];
+  game.answered=false;
+  game.limit = game.mode==="survival" ? Math.max(8,15-Math.floor(game.index/5)) : 20;
+  $("q-counter").textContent = game.mode==="survival"
+    ? "السؤال "+(game.index+1)+" · البقاء"
+    : "السؤال "+(game.index+1)+" من "+game.questions.length;
+  $("q-cat").textContent=CATS[q.category];
+  $("q-diff").textContent=DIFF[q.difficulty];
+  $("q-text").textContent=q.q;
+  $("score-num").textContent=game.score;
+  $("hearts-num").textContent=game.hearts;
+  $("game-progress").style.width=(game.mode==="survival"
+    ? Math.min(100,game.index*4)
+    : game.index/game.questions.length*100)+"%";
+  $("hint-box").classList.add("hidden");
+  $("feedback").classList.add("hidden");
+  $("btn-next").classList.add("hidden");
+  $("tools").classList.remove("hidden");
+  updateTools();
+  const box=$("options"); box.innerHTML="";
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement("button"); b.className="opt";
+    b.innerHTML='<span class="letter">'+LETTERS[i]+'</span><span class="txt"></span><svg class="icon mark"><use href="#i-check"/></svg>';
+    b.querySelector(".txt").textContent=opt.text;
+    b.onclick=()=>answer(i);
+    box.appendChild(b);
+  });
+  startTimer();
+}
+function updateTools(){
+  $("fifty-left").textContent=game.fifty;
+  $("clue-left").textContent=game.clue;
+  $("btn-fifty").disabled=game.fifty<=0||game.answered;
+  $("btn-clue").disabled=game.clue<=0||game.answered;
+}
+function startTimer(){
+  clearInterval(timerId);
+  game.deadline=Date.now()+game.limit*1000;
+  const fill=$("timer-fill"), num=$("timer-num");
+  function tick(){
+    const left=Math.max(0,game.deadline-Date.now());
+    const sec=Math.ceil(left/1000);
+    num.textContent=sec;
+    fill.style.width=(left/(game.limit*1000)*100)+"%";
+    fill.classList.toggle("low",sec<=5);
+    if(left<=0){ clearInterval(timerId); answer(-1); }
+  }
+  tick(); timerId=setInterval(tick,100);
+}
+function answer(choice){
+  if(!game||game.answered) return;
+  game.answered=true; clearInterval(timerId);
+  const q=game.questions[game.index];
+  const leftSec=Math.max(0,(game.deadline-Date.now())/1000);
+  const buttons=[...$("options").children];
+  const correctIdx=q.opts.findIndex(o=>o.ok);
+  const isCorrect=choice===correctIdx;
+  let gain=0;
+  buttons.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correctIdx){ b.classList.add("correct"); b.querySelector(".mark use").setAttribute("href","#i-check"); }
+    else if(i===choice){ b.classList.add("wrong"); b.querySelector(".mark use").setAttribute("href","#i-x"); }
+    else b.classList.add("dim");
+  });
+  if(isCorrect){
+    game.combo++; game.bestCombo=Math.max(game.bestCombo,game.combo); game.correct++;
+    gain=q.difficulty*10+Math.round(leftSec/game.limit*10)+Math.min(10,(game.combo-1)*2);
+    game.score+=gain; haptic("success");
+  }else{
+    game.combo=0; haptic("error");
+    if(game.mode==="survival"){ game.hearts--; $("hearts-num").textContent=game.hearts; }
+  }
+  $("score-num").textContent=game.score;
+  const fb=$("feedback");
+  fb.className="feedback "+(isCorrect?"good":"bad");
+  const head=choice===-1?"انتهى الوقت":isCorrect?"إجابة صحيحة، أحسنت":"إجابة غير صحيحة";
+  fb.innerHTML='<b class="head"><svg class="icon"><use href="#'+(isCorrect?"i-check":"i-x")+'"/></svg><span></span></b><div class="exp"></div><div class="src"></div>';
+  fb.querySelector(".head span").textContent=head+(isCorrect?" · ربحت "+gain+" نقطة":"");
+  fb.querySelector(".exp").textContent=q.explain;
+  fb.querySelector(".src").textContent="المصدر: "+q.source;
+  fb.classList.remove("hidden");
+  $("tools").classList.add("hidden");
+  const last = game.mode!=="survival" && game.index>=game.questions.length-1;
+  const dead = game.mode==="survival" && game.hearts<=0;
+  $("btn-next").textContent = (last||dead) ? "عرض النتيجة" : "السؤال التالي";
+  $("btn-next").classList.remove("hidden");
+}
+function nextQuestion(){
+  const last = game.mode!=="survival" && game.index>=game.questions.length-1;
+  const dead = game.mode==="survival" && game.hearts<=0;
+  if(last||dead){ finishGame(); return; }
+  game.index++;
+  if(game.index>=game.questions.length){ finishGame(); return; }
+  renderQuestion();
+}
+function finishGame(){
+  clearInterval(timerId);
+  const answeredCount=game.index+1;
+  const today=todayKey();
+  let counted=game.score;
+  if(game.mode==="daily" && state.dailyDone[today]!=null) counted=0;
+  if(game.mode==="daily" && state.dailyDone[today]==null) state.dailyDone[today]=game.score;
+  if(state.lastDay!==today){
+    const y=new Date(); y.setDate(y.getDate()-1);
+    state.streak = state.lastDay===todayKey(y) ? state.streak+1 : 1;
+    state.lastDay=today;
+  }
+  state.points+=counted; addWeekPoints(counted);
+  state.totalCorrect+=game.correct;
+  state.games++;
+  if(game.mode==="survival") state.bestSurvival=Math.max(state.bestSurvival,game.correct);
+  const newBadges=[];
+  BADGES.forEach(bd=>{ if(!state.badges.includes(bd.id)&&bd.test(state)){ state.badges.push(bd.id); newBadges.push(bd.name); } });
+  save();
+  const acc=answeredCount?Math.round(game.correct/answeredCount*100):0;
+  $("result-title").textContent = acc>=90?"مذهل، ما شاء الله":acc>=70?"أحسنت يا بطل":acc>=50?"جيد، واصل التقدم":"محاولة طيبة، جرّب مجدداً";
+  const modeNames={daily:"تحدي اليوم",category:"قسم "+CATS[game.category],friend:"تحدي صديق",survival:"وضع البقاء"};
+  $("result-sub").textContent = modeNames[game.mode]+(counted===0&&game.mode==="daily"?" · لعبت للتدريب اليوم، فلم تُضف نقاط جديدة":"")+" · ذكرني — نور الليل";
+  $("result-score").textContent=game.score;
+  $("r-correct").textContent=game.correct+"/"+answeredCount;
+  $("r-accuracy").textContent=acc+"%";
+  $("r-best").textContent=game.bestCombo;
+  const nb=$("new-badges");
+  if(newBadges.length){ nb.textContent="شارات جديدة: "+newBadges.join(" · "); nb.classList.remove("hidden"); }
+  else nb.classList.add("hidden");
+  show("result"); renderHome(); confetti(); haptic("success");
+}
+function confetti(){
+  const card=$("result-card");
+  card.querySelectorAll(".spark").forEach(s=>s.remove());
+  for(let i=0;i<26;i++){
+    const s=document.createElement("span"); s.className="spark";
+    s.style.insetInlineStart=(Math.random()*96)+"%";
+    s.style.animationDelay=(Math.random()*0.7)+"s";
+    s.style.background=["#f2c14e","#ffe29a","#2fbf71","#fff6df"][i%4];
+    card.appendChild(s);
+  }
+}
+function shareResult(){
+  const code = game && game.mode==="friend" ? game.code : makeCode();
+  const base = location.href.split("?")[0].split("#")[0];
+  const url = base+"?challenge="+code;
+  const text="لعبت «مسابقات ذكرني» وحققت "+(game?game.score:0)+" نقطة. تحدَّني في الأسئلة نفسها برمز "+code+" — ذكرني @kh7tm";
+  if(tg && tg.openTelegramLink){
+    tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
+  }else if(navigator.share){
+    navigator.share({title:"مسابقات ذكرني",text,url}).catch(()=>{});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(text+"\n"+url).then(()=>toast("نُسخ نص التحدي والرابط")).catch(()=>toast("رمز التحدي: "+code));
+  }else toast("رمز التحدي: "+code);
+}
+function makeCode(){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c="";
+  for(let i=0;i<6;i++) c+=chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+
+/* ---------- الأحداث ---------- */
+$("btn-daily").onclick=()=>startGame("daily");
+$("btn-survival").onclick=()=>startGame("survival");
+$("btn-create-challenge").onclick=()=>{
+  const code=makeCode();
+  $("challenge-input").value=code;
+  toast("رمز التحدي: "+code+" — شاركه مع صديقك بعد اللعب");
+  startGame("friend",null,code);
+};
+$("btn-join-challenge").onclick=()=>{
+  const code=$("challenge-input").value.trim().toUpperCase();
+  if(code.length<4){ toast("أدخل رمز تحدي صحيحاً من صديقك"); return; }
+  startGame("friend",null,code);
+};
+$("btn-quit").onclick=()=>{ clearInterval(timerId); game=null; renderHome(); show("home"); };
+$("btn-next").onclick=nextQuestion;
+$("btn-fifty").onclick=()=>{
+  if(!game||game.answered||game.fifty<=0) return;
+  game.fifty--; haptic("light");
+  const q=game.questions[game.index];
+  const wrong=[...$("options").children].map((b,i)=>({b,i})).filter(x=>!q.opts[x.i].ok&&!x.b.disabled);
+  shuffled(wrong,Math.random).slice(0,2).forEach(x=>{ x.b.disabled=true; x.b.classList.add("dim"); });
+  updateTools();
+};
+$("btn-clue").onclick=()=>{
+  if(!game||game.answered||game.clue<=0) return;
+  game.clue--; haptic("light");
+  const box=$("hint-box");
+  box.textContent="تلميح: "+game.questions[game.index].hint;
+  box.classList.remove("hidden");
+  updateTools();
+};
+let adController=null, adBusy=false;
+$("btn-refill").onclick=()=>{
+  if(adBusy) return;
+  if(state.adsDay!==todayKey()){ state.adsDay=todayKey(); state.adsCount=0; }
+  if(state.adsCount>=20){ toast("وصلت حد إعلانات اليوم، عد غداً لنقاط جديدة"); return; }
+  if(!window.Adsgram){ toast("الإعلان غير متاح الآن، حاول لاحقاً"); return; }
+  if(!adController) adController=window.Adsgram.init({blockId:"67827"});
+  adBusy=true;
+  adController.show().then(()=>{
+    adBusy=false; state.adsCount++; state.points+=50; addWeekPoints(50);
+    state.energy=5; state.energyAt=Date.now(); save(); renderHome();
+    toast("أحسنت! +50 نقطة في سباق الجائزة الأسبوعية وطاقة ممتلئة"); haptic("success");
+  }).catch(()=>{ adBusy=false; toast("لم يكتمل الإعلان، لم تُضف نقاط"); });
+};
+$("btn-share").onclick=shareResult;
+$("btn-home").onclick=()=>{ renderHome(); show("home"); };
+$("btn-again").onclick=()=>{
+  if(!game){ show("home"); return; }
+  startGame(game.mode,game.category,game.code);
+};
+
+/* رمز تحدي من الرابط أو من تيليغرام */
+(function(){
+  const params=new URLSearchParams(location.search);
+  let code=params.get("challenge")||"";
+  if(!code && tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) code=tg.initDataUnsafe.start_param;
+  if(code){ $("challenge-input").value=String(code).toUpperCase().slice(0,8); }
+})();
+
+renderHome();
+</script>
+</body>
+</html>
