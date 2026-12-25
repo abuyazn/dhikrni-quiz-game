@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#07142e">
 <title>لعبة مسابقات ذكرني — نور الليل</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
 :root{
   --night:#07142e; --night2:#0b1e42; --card:#10254e; --card2:#152d5c;
@@ -211,7 +212,7 @@ h1 .gold{color:var(--gold)}
 <main class="wrap">
   <!-- الرئيسية -->
   <section id="screen-home">
-    <button class="adbar" id="btn-refill"><svg class="icon"><use href="#i-play"/></svg> شاهد إعلاناً واربح طاقة +1 <small>قريباً</small></button>
+    <button class="adbar" id="btn-refill"><svg class="icon"><use href="#i-play"/></svg> شاهد إعلاناً واربح طاقة +1</button>
     <header class="hero">
       <div class="moon"><svg class="icon fill"><use href="#i-moon"/></svg></div>
       <h1>مسابقات <span class="gold">ذكرني</span></h1>
@@ -276,7 +277,7 @@ h1 .gold{color:var(--gold)}
       <h2><svg class="icon"><use href="#i-gift"/></svg> مزايا قادمة</h2>
       <p>النقاط داخل اللعبة فقط ولا تُستبدل بمال. هذه الأماكن مهيأة للإطلاق لاحقاً وغير مفعّلة في النسخة التجريبية.</p>
       <div class="shop">
-        <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>طاقة إضافية</b><small>بمشاهدة إعلان مكافأة لاحقاً — غير مفعّل الآن</small></div>
+        <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>طاقة إضافية</b><small>بمشاهدة إعلان مكافأة</small></div>
         <div class="item"><svg class="icon fill"><use href="#i-star"/></svg><b>حزم مزايا</b><small>بنجوم تيليغرام لاحقاً — لا دفع في التجريبية</small></div>
       </div>
     </div>
@@ -667,7 +668,16 @@ $("btn-clue").onclick=()=>{
   box.classList.remove("hidden");
   updateTools();
 };
-$("btn-refill").onclick=()=>{ state.energy=Math.min(5,state.energy+1); state.energyAt=Date.now(); save(); renderHome(); toast("الإعلان غير مفعّل بعد — أضفنا طاقة مجاناً للتجربة"); haptic("success"); };
+let adController=null;
+$("btn-refill").onclick=()=>{
+  if(state.energy>=5){ toast("طاقتك ممتلئة الآن"); return; }
+  if(!window.Adsgram){ toast("الإعلان غير متاح الآن، حاول لاحقاً"); return; }
+  if(!adController) adController=window.Adsgram.init({blockId:"67827"});
+  adController.show().then(()=>{
+    state.energy=Math.min(5,state.energy+1); state.energyAt=Date.now(); save(); renderHome();
+    toast("أحسنت! أضفنا طاقة +1"); haptic("success");
+  }).catch(()=>{ toast("لم يكتمل الإعلان، لم تُضف طاقة"); });
+};
 $("btn-share").onclick=shareResult;
 $("btn-home").onclick=()=>{ renderHome(); show("home"); };
 $("btn-again").onclick=()=>{
