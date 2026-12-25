@@ -212,7 +212,7 @@ h1 .gold{color:var(--gold)}
 <main class="wrap">
   <!-- الرئيسية -->
   <section id="screen-home">
-    <button class="adbar" id="btn-refill"><svg class="icon"><use href="#i-play"/></svg> شاهد إعلاناً واربح 50 نقطة <small id="ad-left"></small></button>
+    <button class="adbar" id="btn-refill"><svg class="icon"><use href="#i-play"/></svg> شاهد إعلاناً: +50 نقطة في سباق الجائزة الأسبوعية <small id="ad-left"></small></button>
     <header class="hero">
       <div class="moon"><svg class="icon fill"><use href="#i-moon"/></svg></div>
       <h1>مسابقات <span class="gold">ذكرني</span></h1>
@@ -284,7 +284,7 @@ h1 .gold{color:var(--gold)}
       <h2><svg class="icon"><use href="#i-gift"/></svg> مزايا قادمة</h2>
       <p>نقاط اللعب داخل اللعبة، والجائزة الأسبوعية وحدها تُدفع مالاً حقيقياً من إيرادات الإعلانات بحسب القواعد أعلاه.</p>
       <div class="shop">
-        <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>نقاط إضافية</b><small>50 نقطة عن كل إعلان مكافأة</small></div>
+        <div class="item"><svg class="icon"><use href="#i-bolt"/></svg><b>سباق الجائزة</b><small>50 نقطة أسبوعية عن كل إعلان مكافأة</small></div>
         <div class="item"><svg class="icon fill"><use href="#i-star"/></svg><b>حزم مزايا</b><small>بنجوم تيليغرام لاحقاً — لا دفع في التجريبية</small></div>
       </div>
     </div>
@@ -694,7 +694,7 @@ $("btn-refill").onclick=()=>{
   adController.show().then(()=>{
     adBusy=false; state.adsCount++; state.points+=50; addWeekPoints(50);
     state.energy=5; state.energyAt=Date.now(); save(); renderHome();
-    toast("أحسنت! ربحت 50 نقطة وطاقة ممتلئة"); haptic("success");
+    toast("أحسنت! +50 نقطة في سباق الجائزة الأسبوعية وطاقة ممتلئة"); haptic("success");
   }).catch(()=>{ adBusy=false; toast("لم يكتمل الإعلان، لم تُضف نقاط"); });
 };
 $("btn-share").onclick=shareResult;
